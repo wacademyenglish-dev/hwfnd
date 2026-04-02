@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WOLF LABS | HW: Meet the World</title>
+    <!-- Premium Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Outfit:wght@300;400;600;700;800&family=Fira+Code:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- WOLF LABS HOMEWORK ENGINE (EMERALD FOUNDATIONS READING) --- */
+        :root {
+            --bg-base: #020a06;
+            --brand-main: #10b981; /* Emerald Green */
+            --accent: #10b981;
+            --accent-glow: rgba(16, 185, 129, 0.4);
+            --correct: #10b981;
+            --incorrect: #ef4444;
+            --text-main: #FFFFFF;
+            --glass-bg: rgba(6, 20, 12, 0.95);
+            --glass-border: rgba(16, 185, 129, 0.2); 
+            --font-display: 'Montserrat', sans-serif;
+            --font-body: 'Outfit', sans-serif;
+            --font-code: 'Fira Code', monospace;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            overflow-x: hidden;
+            overflow-y: auto;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-bottom: 50px;
+            scroll-behavior: smooth;
+        }
+
+        /* --- BACKGROUND --- */
+        .bg-image {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url('https://images.unsplash.com/photo-1513002749550-c59d8446ab56?q=80&w=800&auto=format&fit=crop');
+            background-size: cover; background-position: center;
+            opacity: 0.1; z-index: -2; filter: grayscale(40%) blur(2px);
+        }
+        .bg-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(180deg, rgba(2,10,6,0.8) 0%, rgba(2,10,6,1) 100%);
+            z-index: -1;
+        }
+
+        /* --- NAVBAR (MOBILE OPTIMIZED) --- */
+        .navbar {
+            display: flex; justify-content: center; align-items: center;
+            padding: 15px 20px; height: 70px;
+            background: rgba(2,10,6,0.9); backdrop-filter: blur(20px);
+            position: sticky; top: 0; width: 100%; z-index: 100;
+            border-bottom: 1px solid var(--glass-border);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+        }
+        .logo { color: #fff; font-family: var(--font-display); font-size: 1.2rem; font-weight: 900; letter-spacing: 1px; display: flex; align-items: center; gap: 8px;}
+        .logo span { color: #000; font-family: var(--font-body); font-weight: 800; font-size: 0.7rem; padding: 3px 8px; border-radius: 4px; background: var(--accent); letter-spacing: 1px;}
+
+        /* --- CARD STACK LAYOUT --- */
+        .hw-container {
+            width: 100%; max-width: 600px; margin: 0 auto;
+            padding: 30px 20px;
+            display: flex; flex-direction: column; gap: 40px;
+        }
+
+        .hw-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-top: 2px solid var(--brand-main);
+            border-radius: 20px; padding: 35px 25px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+            opacity: 0; 
+            transform: scale(0.95) translateY(40px);
+            transition: all 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+            display: none; /* Hidden completely until unlocked */
+            flex-direction: column;
+            position: relative;
+        }
+
+        .hw-card.active {
+            display: flex;
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+        
+        .hw-card.completed {
+            border-color: var(--correct);
+            border-top-color: var(--correct);
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.15);
+        }
+
+        .card-badge {
+            position: absolute; top: -12px; left: 20px;
+            background: var(--brand-main); color: #000;
+            font-family: var(--font-code); font-size: 0.75rem; font-weight: 800;
+            padding: 5px 12px; border-radius: 6px; letter-spacing: 1px;
+            box-shadow: 0 4px 10px rgba(16, 185, 129, 0.4);
+        }
+        .hw-card.completed .card-badge { background: var(--correct); color: #000; }
+
+        /* --- TYPOGRAPHY --- */
+        h2 { font-family: var(--font-display); font-size: 1.8rem; color: #fff; margin-bottom: 15px; margin-top: 10px; line-height: 1.2;}
+        p { font-size: 1.15rem; color: #d1d5db; margin-bottom: 20px; line-height: 1.6;}
+        strong { color: #fff; }
+        
+        /* --- BUTTONS --- */
+        .btn-start { 
+            -webkit-appearance: none; appearance: none; outline: none; width: 100%;
+            padding: 18px 20px; border: none; border-radius: 12px; font-weight: 800; font-size: 1.1rem; letter-spacing: 1px; cursor: pointer; transition: all 0.3s; background: var(--accent); color: #000; box-shadow: 0 10px 20px var(--accent-glow); font-family: var(--font-body); margin-top: 10px; text-transform: uppercase;
+        }
+        .btn-start:active { transform: scale(0.96); }
+
+        .opt-btn {
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(16, 185, 129, 0.3);
+            color: white; padding: 16px 20px; border-radius: 12px; font-size: 1.1rem;
+            cursor: pointer; text-align: left; transition: all 0.3s ease; font-weight: 500;
+            display: flex; align-items: center; gap: 15px; font-family: var(--font-body);
+            margin-bottom: 12px; width: 100%;
+        }
+        .opt-btn:active { transform: scale(0.98); }
+        .opt-btn.correct { background: rgba(16, 185, 129, 0.2) !important; border-color: var(--correct) !important; color: white; }
+        .opt-btn.error { background: rgba(239, 68, 68, 0.2) !important; border-color: var(--incorrect) !important; animation: shake 0.4s; }
+
+        /* --- BUG HUNT (INTERACTIVE SENTENCE) --- */
+        .bug-sentence {
+            background: rgba(0,0,0,0.6); padding: 25px 20px; border-radius: 16px;
+            font-size: 1.4rem; line-height: 1.8; text-align: center; border: 1px dashed var(--glass-border);
+            margin-bottom: 20px;
+        }
+        .bug-word {
+            display: inline-block; padding: 2px 6px; margin: 2px; border-radius: 6px;
+            cursor: pointer; transition: 0.2s; font-weight: 600; border-bottom: 2px solid transparent;
+        }
+        .bug-word:hover { background: rgba(255,255,255,0.1); }
+        .bug-word.wrong-click { color: var(--incorrect); border-bottom-color: var(--incorrect); animation: shake 0.4s; }
+        .bug-word.caught { color: #000; background: var(--correct); border-bottom-color: transparent; transform: scale(1.1); font-weight: 800;}
+
+        /* --- INTERACTIVE READING (CLOZE) --- */
+        .reading-box {
+            background: rgba(255,255,255,0.03); padding: 25px; border-radius: 16px;
+            font-size: 1.2rem; line-height: 1.8; border-left: 4px solid var(--accent);
+            margin-bottom: 25px; color: #e5e7eb; text-align: center;
+        }
+        .blank-space {
+            display: inline-block; min-width: 90px; height: 32px;
+            background: rgba(0,0,0,0.8); border: 1px dashed var(--accent);
+            border-radius: 6px; vertical-align: middle; margin: 0 5px;
+            text-align: center; line-height: 32px; color: var(--accent);
+            font-family: var(--font-code); font-size: 1rem; font-weight: 700;
+            transition: 0.3s; cursor: pointer;
+        }
+        .blank-space.filled {
+            background: rgba(16, 185, 129, 0.2); border: 1px solid var(--correct);
+            color: var(--correct); border-style: solid; pointer-events: none;
+        }
+        .word-pool { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+        .pool-chip {
+            padding: 10px 20px; background: rgba(16, 185, 129, 0.1); border: 1px solid var(--accent);
+            color: var(--accent); border-radius: 50px; font-weight: 600; cursor: pointer;
+            transition: 0.2s; font-family: var(--font-code);
+        }
+        .pool-chip:active { transform: scale(0.9); }
+        .pool-chip.selected { background: var(--accent); color: #000; box-shadow: 0 0 15px var(--accent-glow); }
+        .pool-chip.used { opacity: 0; pointer-events: none; }
+
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+        /* Confetti */
+        .confetti { position: absolute; width: 10px; height: 10px; background-color: var(--accent); z-index: 1000; animation: fall 3s linear infinite; }
+        @keyframes fall { to { transform: translateY(100vh) rotate(720deg); } }
+
+    </style>
+</head>
+<body>
+
+    <div class="bg-image"></div>
+    <div class="bg-overlay"></div>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="logo"><i class="fa-solid fa-glasses" style="color:var(--accent);"></i> WOLF LABS <span>HW</span></div>
+    </nav>
+
+    <!-- Main Stack -->
+    <main class="hw-container" id="hw-container">
+        
+        <!-- CARD 1: Briefing -->
+        <div class="hw-card active" id="card-1">
+            <span class="card-badge">MISSION BRIEFING</span>
+            <h2>Are vs Do ⚔️</h2>
+            <p>Welcome to your solo mission! Let's test your reading skills and your grammar logic. Be careful with action verbs!</p>
+            <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                <span style="background: rgba(0,0,0,0.5); padding: 5px 10px; border-radius: 6px; font-size: 0.8rem; font-family: var(--font-code); color: #fff;"><i class="fa-solid fa-crosshairs" style="color:var(--brand-main);"></i> 15 TASKS</span>
+                <span style="background: rgba(0,0,0,0.5); padding: 5px 10px; border-radius: 6px; font-size: 0.8rem; font-family: var(--font-code); color: #fff;"><i class="fa-solid fa-bolt" style="color:var(--accent);"></i> +1500 XP</span>
+            </div>
+            <button class="btn-start" onclick="completeCard('card-1', 'card-2')">START MISSION</button>
+        </div>
+
+        <!-- TASK 1 (MCQ) -->
+        <div class="hw-card" id="card-2">
+            <span class="card-badge">TASK 1: IDENTITY</span>
+            <h2>Professions</h2>
+            <p>If you want to know someone's profession, which question is correct?</p>
+            <div class="options-list" data-attempts="0">
+                <button class="opt-btn" onclick="genericCorrectHW(this, false)"><i class="fa-regular fa-circle"></i> Do you a nurse?</button>
+                <button class="opt-btn" onclick="genericCorrectHW(this, true, 'btn-c2')"><i class="fa-regular fa-circle"></i> Are you a nurse?</button>
+                <button class="opt-btn" onclick="genericCorrectHW(this, false)"><i class="fa-regular fa-circle"></i> Are you work a nurse?</button>
+            </div>
+            <button class="btn-start" id="btn-c2" style="display:none;" onclick="completeCard('card-2', 'card-3')">CONTINUE</button>
+        </div>
+
+        <!-- TASK 2 (Bug Hunt) -->
+        <div class="hw-card" id="card-3">
+            <span class="card-badge">TASK 2: BUG HUNT</span>
+            <h2>Find the Mistake</h2>
+            <p>Tap the <strong>INCORRECT</strong> word. We are asking about origins (a place).</p>
+            <div class="bug-sentence">
+                <span class="bug-word" onclick="catchBug(this, true, 'Are', 'bug-fb-3', 'btn-c3')">Do</span> 
+                <span class="bug-word" onclick="catchBug(this, false)">you</span> 
+                <span class="bug-word" onclick="catchBug(this, false)">from</span> 
+                <span class="bug-word" onclick="catchBug(this, false)">Canada?</span>
+            </div>
+            <p id="bug-fb-3" style="color: var(--correct); font-weight: bold; font-size: 1rem; display: none; text-align: center;"><i class="fa-solid fa-check-circle"></i> Excellent! Use "Are" for locations and origins.</p>
+            <button class="btn-start" id="btn-c3" style="display:none;" onclick="completeCard('card-3', 'card-4')">CONTINUE</button>
+        </div>
+
+        <!-- TASK 3 (Cloze) -->
+        <div class="hw-card" id="card-4">
+            <span class="card-badge">TASK 3: RECONSTRUCTION</span>
+            <h2>Fill the Blanks</h2>
+            <p>Tap a yellow word, then tap the empty box.</p>
+            <div class="reading-box">
+                I live in a beautiful <span class="blank-space" data-target="house" onclick="fillBlank(this, 'btn-c4')"></span>.
+            </div>
+            <div class="word-pool">
+                <button class="pool-chip" onclick="selectChip(this)">garden</button>
+                <button class="pool-chip" onclick="selectChip(this)">house</button>
+                <button class="pool-chip" onclick="selectChip(this)">cook</button>
+            </div>
+            <button class="btn-start" id="btn-c4" style="display:none;" onclick="completeCard('card-4', 'card-5')">CONTINUE</button>
+        </div>
+
+        <!-- TASK 4 (MCQ) -->
+        <div class="hw-card" id="card-5">
+            <span class="card-badge">TASK 4: ACTIONS</span>
+            <h2>The Magic Word</h2>
+            <p>Complete the question about an ACTION verb:</p>
+            <p style="font-size:1.5rem; text-align:center;">"_____ you work in a hospital?"</p>
+            <div class="options-list" data-attempts="0">
+                <button class="opt-btn" onclick="genericCorrectHW(this, true, 'btn-c5')"><i class="fa-solid fa-briefcase"></i> Do</button>
+                <button class="opt-btn" onclick="genericCorrectHW(this, false)"><i class="fa-solid fa-briefcase"></i> Are</button>
+                <button class="opt-btn" onclick="genericCorrectHW(this, false)"><i class="fa-solid fa-briefcase"></i> Is</button>
+            </div>
+            <button class="btn-start" id="btn-c5" style="display:none;" onclick="completeCard('card-5', 'card-6')">CONTINUE</button>
+        </div>
+
+        <!-- TASK 5 (Bug Hunt) -->
+        <div class="hw-card" id="card-6">
+            <span class="card-badge">TASK 5: BUG HUNT</span>
+            <h2>Find the Mistake</h2>
+            <p>Tap the <strong>INCORRECT</strong> word. "Study" is an action verb.</p>
+            <div class="bug-sentence">
+                <span class="bug-word" onclick="catchBug(this, true, 'Do', 'bug-fb-6', 'btn-c6')">Are</span> 
+                <span class="bug-word" onclick="catchBug(this, false)">you</span> 
+                <span class="bug-word" onclick="catchBug(this, false)">study</span> 
+                <span class="bug-word" onclick="catchBug(this, false)">English?</span>
+            </div>
+            <p id="bug-fb-6" style="color: var(--correct); font-weight: bold; font-size: 1rem; display: none; text-align: center;"><i class="fa-solid fa-check-circle"></i> Spot on! Action verbs need the auxiliary "Do".</p>
+            <button class="btn-start" id="btn-c6" style="display:none;" onclick="completeCard('card-6', 'card-7')">CONTINUE</button>
+        </div>
+
+        <!-- TASK 6 (Cloze) -->
+        <div class="hw-card" id="card-7">
+            <span class="card-badge">TASK 6: RECONSTRUCTION</span>
+            <h2>Possessions</h2>
+            <div class="reading-box">
+                Do you <span class="blank-space" data-target="have" onclick="fillBlank(this, 'btn-c7')"></span> a pet dog?
+            </div>
+            <div class="word-pool">
+                <button class="pool-chip" onclick="selectChip(this)">work</button>
+                <button class="pool-chip" onclick="selectChip(this)">have</button>
+                <button class="pool-chip" onclick="selectChip(this)">am</button>
+            </div>
+            <button class="btn-start" id="btn-c7" style="display:none;" onclick="completeCard('card-7', 'card-8')">CONTINUE</button>
+        </div>
+
+        <!-- TASK 7 (MCQ) -->
+        <div class="hw-card" id="card-8">
+            <span class="card-badge">TASK 7: SHORT ANSWERS</span>
+            <h2>Matching Answers</h2>
+            <p>If someone asks: "<strong>Are you a chef?</strong>", what is the correct affirmative answer?</p>
+            <div class="options-list" data-attempts="0">
+                <button class="opt-btn" onclick="genericCorrectHW(this, false)"><i class="fa-regular fa-circle"></i> Yes, I do.</button>
+                <button class="opt-btn" onclick="genericCorrectHW(this, true, 'btn-c8')"><i class="fa-regular fa-circle"></i> Yes, I am.</button>
+                <button class="opt-btn" onclick="genericCorrectHW(this, false)"><i class="fa-regular fa-circle"></i> Yes, you are.</button>
+            </div>
+            <button class="btn-start" id="btn-c8" style="display:none;" onclick="completeCard('card-8', 'card-9')">CONTINUE</button>
+        </div>
+
+        <!-- TASK 8 (MCQ) -->
+        <div class="hw-card" id="card-9">
+            <span class="card-badge">TASK 8: SHORT ANSWERS</span>
+            <h2>Matching Answers</h2>
+            <p>If someone asks: "<strong>Do you cook every day?</strong>", what is the correct affirmative answer?</p>
+            <div class="options-list" data-attempts="0">
+                <button class="opt-btn" onclick="genericCorrectHW(this, true, 'btn-c9')"><i class="fa-regular fa-circle"></i> Yes, I do.</button>
+                <button class="opt-btn" onclick="genericCorrectHW(this, false)"><i class="fa-regular fa-circle"></i> Yes, I am.</button>
+                <button class="opt-btn" onclick="genericCorrectHW(this, false)"><i class="fa-regular fa-circle"></i> Yes, I cook.</button>
+            </div>
+            <button class="btn-start" id="btn-c9" style="display:none;" onclick="completeCard('card-9', 'card-10')">CONTINUE</button>
+        </div>
+
+        <!-- TASK 9 (Bug Hunt - Age) -->
+        <div class="hw-card" id="card-10">
+            <span class="card-badge">TASK 9: BUG HUNT</span>
+            <h2>Find the Mistake</h2>
+            <p>Tap the <strong>INCORRECT</strong> word. Never forget the rule for AGE!</p>
+            <div class="bug-sentence">
+                <span class="bug-word" onclick="catchBug(this, false)">I</span> 
+                <span class="bug-word" onclick="catchBug(this, true, 'am', 'bug-fb-10', 'btn-c10')">have</span> 
+                <span class="bug-word" onclick="catchBug(this, false)">25</span> 
+                <span class="bug-word" onclick="catchBug(this, false)">years</span>
+                <span class="bug-word" onclick="catchBug(this, false)">old.</span>
+            </div>
+            <p id="bug-fb-10" style="color: var(--correct); font-weight: bold; font-size: 1rem; display: none; text-align: center;"><i class="fa-solid fa-check-circle"></i> Correct! In English, we ARE our age.</p>
+            <button class="btn-start" id="btn-c10" style="display:none;" onclick="completeCard('card-10', 'card-11')">CONTINUE</button>
+        </div>
+
+        <!-- TASK 10 (Cloze) -->
+        <div class="hw-card" id="card-11">
+            <span class="card-badge">TASK 10: RECONSTRUCTION</span>
+            <h2>Vocabulary Check</h2>
+            <div class="reading-box">
+                Marco is a professional cook. He is a <span class="blank-space" data-target="chef" onclick="fillBlank(this, 'btn-c11')"></span>.
+            </div>
+            <div class="word-pool">
+                <button class="pool-chip" onclick="selectChip(this)">nurse</button>
+                <button class="pool-chip" onclick="selectChip(this)">chef</button>
+                <button class="pool-chip" onclick="selectChip(this)">flatmate</button>
+            </div>
+            <button class="btn-start" id="btn-c11" style="display:none;" onclick="completeCard('card-11', 'card-12')">CONTINUE</button>
+        </div>
+
+        <!-- TASK 11 (MCQ) -->
+        <div class="hw-card" id="card-12">
+            <span class="card-badge">TASK 11: VOCABULARY</span>
+            <h2>Professions</h2>
+            <p>What do you call a person who cares for sick people in a hospital?</p>
+            <div class="options-list" data-attempts="0">
+                <button class="opt-btn" onclick="genericCorrectHW(this, true, 'btn-c12')"><i class="fa-solid fa-user-nurse"></i> A nurse</button>
+                <button class="opt-btn" onclick="genericCorrectHW(this, false)"><i class="fa-solid fa-user-tie"></i> A chef</button>
+                <button class="opt-btn" onclick="genericCorrectHW(this, false)"><i class="fa-solid fa-user-group"></i> A flatmate</button>
+            </div>
+            <button class="btn-start" id="btn-c12" style="display:none;" onclick="completeCard('card-12', 'card-13')">CONTINUE</button>
+        </div>
+
+        <!-- TASK 12 (Bug Hunt) -->
+        <div class="hw-card" id="card-13">
+            <span class="card-badge">TASK 12: BUG HUNT</span>
+            <h2>Find the Mistake</h2>
+            <p>Tap the <strong>INCORRECT</strong> word. This person lives alone.</p>
+            <div class="bug-sentence">
+                <span class="bug-word" onclick="catchBug(this, false)">I</span> 
+                <span class="bug-word" onclick="catchBug(this, false)">live</span> 
+                <span class="bug-word" onclick="catchBug(this, true, 'on', 'bug-fb-13', 'btn-c13')">with</span> 
+                <span class="bug-word" onclick="catchBug(this, false)">my</span>
+                <span class="bug-word" onclick="catchBug(this, false)">own.</span>
+            </div>
+            <p id="bug-fb-13" style="color: var(--correct); font-weight: bold; font-size: 1rem; display: none; text-align: center;"><i class="fa-solid fa-check-circle"></i> Perfect! We say "live ON my own".</p>
+            <button class="btn-start" id="btn-c13" style="display:none;" onclick="completeCard('card-13', 'card-14')">CONTINUE</button>
+        </div>
+
+        <!-- TASK 13 (Cloze) -->
+        <div class="hw-card" id="card-14">
+            <span class="card-badge">TASK 13: RECONSTRUCTION</span>
+            <h2>Adjectives</h2>
+            <div class="reading-box">
+                I work in a <span class="blank-space" data-target="busy" onclick="fillBlank(this, 'btn-c14')"></span> restaurant.
+            </div>
+            <div class="word-pool">
+                <button class="pool-chip" onclick="selectChip(this)">play</button>
+                <button class="pool-chip" onclick="selectChip(this)">study</button>
+                <button class="pool-chip" onclick="selectChip(this)">busy</button>
+            </div>
+            <button class="btn-start" id="btn-c14" style="display:none;" onclick="completeCard('card-14', 'card-15')">CONTINUE</button>
+        </div>
+
+        <!-- TASK 14 (MCQ) -->
+        <div class="hw-card" id="card-15">
+            <span class="card-badge">TASK 14: GRAMMAR</span>
+            <h2>Locations</h2>
+            <p>Complete the sentence: "I live _______ London."</p>
+            <div class="options-list" data-attempts="0">
+                <button class="opt-btn" onclick="genericCorrectHW(this, false)"><i class="fa-solid fa-map-pin"></i> on</button>
+                <button class="opt-btn" onclick="genericCorrectHW(this, false)"><i class="fa-solid fa-map-pin"></i> from</button>
+                <button class="opt-btn" onclick="genericCorrectHW(this, true, 'btn-c15')"><i class="fa-solid fa-map-pin"></i> in</button>
+            </div>
+            <button class="btn-start" id="btn-c15" style="display:none;" onclick="completeCard('card-15', 'card-16')">CONTINUE</button>
+        </div>
+
+        <!-- TASK 15 (Cloze Double) -->
+        <div class="hw-card" id="card-16">
+            <span class="card-badge">TASK 15: FINAL BOSS</span>
+            <h2>Complete the Dialog</h2>
+            <p>Fill BOTH blanks to finish your mission.</p>
+            <div class="reading-box">
+                "<span class="blank-space" data-target="Do" onclick="fillBlank(this, 'btn-c16')"></span> you play games?" <br><br>
+                "Yes, I <span class="blank-space" data-target="do" onclick="fillBlank(this, 'btn-c16')"></span>."
+            </div>
+            <div class="word-pool">
+                <button class="pool-chip" onclick="selectChip(this)">Are</button>
+                <button class="pool-chip" onclick="selectChip(this)">do</button>
+                <button class="pool-chip" onclick="selectChip(this)">Do</button>
+            </div>
+            <button class="btn-start" id="btn-c16" style="display:none;" onclick="completeCard('card-16', 'card-17')">FINISH MISSION</button>
+        </div>
+
+        <!-- CARD 17: MISSION COMPLETE -->
+        <div class="hw-card" id="card-17" style="text-align: center; border-color: var(--correct); border-top-color: var(--correct);">
+            <span class="card-badge" style="background: var(--correct); color: #000;">MISSION COMPLETE</span>
+            <i class="fa-solid fa-trophy" style="font-size: 5rem; color: var(--accent); margin: 20px 0; filter: drop-shadow(0 0 20px var(--accent-glow));"></i>
+            <h2 style="color: var(--correct); font-size: 2.5rem;">PERFECT!</h2>
+            <p style="color: #fff; font-weight: 600;">You earned +1500 XP.</p>
+            <p style="font-size: 1rem;">Your grammar logic is flawless. You mastered the difference between ARE and DO!</p>
+            <button class="btn-start" style="background: rgba(255,255,255,0.1); color: #fff; box-shadow: none;" onclick="window.scrollTo(0,0)">BACK TO TOP</button>
+        </div>
+
+    </main>
+
+    <script>
+        // --- Core Navigation ---
+        function completeCard(currentId, nextId) {
+            const currentCard = document.getElementById(currentId);
+            const nextCard = document.getElementById(nextId);
+            
+            // Mark current as complete
+            currentCard.classList.add('completed');
+            
+            // Hide the continue button to keep UI clean after completion
+            const btn = currentCard.querySelector('.btn-start');
+            if(btn && currentId !== 'card-1') btn.style.display = 'none';
+
+            // Show next card
+            if (nextCard) {
+                nextCard.style.display = 'flex';
+                // Small timeout to allow display:flex to apply before opacity transition
+                setTimeout(() => {
+                    nextCard.classList.add('active');
+                    // Scroll to the new card
+                    nextCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 50);
+
+                // Trigger confetti on the last card
+                if (nextId === 'card-17') {
+                    shootConfetti();
+                }
+            }
+        }
+
+        // --- Task Logic: Bug Hunt ---
+        function catchBug(element, isBug, fixText, feedbackId, nextBtnId) {
+            // If already caught, do nothing
+            if(element.parentElement.classList.contains('solved')) return;
+
+            if (isBug) {
+                element.classList.add('caught');
+                element.innerText = fixText;
+                element.parentElement.classList.add('solved');
+                
+                // Unclickable siblings
+                Array.from(element.parentElement.children).forEach(child => {
+                    child.style.pointerEvents = 'none';
+                });
+
+                if(feedbackId) document.getElementById(feedbackId).style.display = 'block';
+                if(nextBtnId) document.getElementById(nextBtnId).style.display = 'block';
+            } else {
+                element.classList.add('wrong-click');
+                setTimeout(() => element.classList.remove('wrong-click'), 400);
+            }
+        }
+
+        // --- Task Logic: Interactive Reading (Cloze) ---
+        let selectedChip = null;
+
+        function selectChip(chip) {
+            // Deselect previous globally (since only one is active at a time)
+            if (selectedChip) selectedChip.classList.remove('selected');
+            selectedChip = chip;
+            chip.classList.add('selected');
+        }
+
+        function fillBlank(blank, nextBtnId) {
+            if (!selectedChip) {
+                // Feedback if tapped blank without chip
+                blank.style.borderColor = 'var(--incorrect)';
+                setTimeout(() => blank.style.borderColor = 'var(--accent)', 300);
+                return;
+            }
+
+            const targetWord = blank.getAttribute('data-target');
+            const selectedWord = selectedChip.innerText;
+
+            if (targetWord === selectedWord) {
+                // Correct
+                blank.innerText = selectedWord;
+                blank.classList.add('filled');
+                blank.style.pointerEvents = 'none';
+                
+                selectedChip.classList.remove('selected');
+                selectedChip.classList.add('used');
+                selectedChip = null;
+
+                // Check if all blanks in this specific reading box are filled
+                const box = blank.closest('.reading-box');
+                const allBlanks = box.querySelectorAll('.blank-space');
+                const allFilled = Array.from(allBlanks).every(b => b.classList.contains('filled'));
+                
+                if (allFilled && nextBtnId) {
+                    document.getElementById(nextBtnId).style.display = 'block';
+                }
+            } else {
+                // Wrong
+                blank.style.borderColor = 'var(--incorrect)';
+                blank.style.color = 'var(--incorrect)';
+                setTimeout(() => {
+                    blank.style.borderColor = 'var(--accent)';
+                    blank.style.color = 'var(--accent)';
+                }, 400);
+            }
+        }
+
+        // --- Task Logic: Multiple Choice ---
+        function genericCorrectHW(btn, isCorrect, nextBtnId) {
+            const parent = btn.parentElement;
+            if (parent.classList.contains('solved')) return; // Prevent clicking after solve
+
+            if (isCorrect) {
+                btn.classList.add('correct');
+                parent.classList.add('solved');
+                
+                // Disable other buttons
+                Array.from(parent.children).forEach(child => {
+                    child.style.pointerEvents = 'none';
+                    if (child !== btn) child.style.opacity = '0.5';
+                });
+
+                if (nextBtnId) document.getElementById(nextBtnId).style.display = 'block';
+            } else {
+                btn.classList.add('error');
+                btn.style.pointerEvents = 'none';
+                btn.style.opacity = '0.5';
+            }
+        }
+
+        // --- Confetti Effect ---
+        function shootConfetti() {
+            const colors = ['#10b981', '#34d399', '#ffffff', '#047857'];
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.classList.add('confetti');
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.top = -10 + 'px';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                confetti.style.animationDelay = Math.random() + 's';
+                document.body.appendChild(confetti);
+                
+                // Cleanup
+                setTimeout(() => confetti.remove(), 5000);
+            }
+        }
+    </script>
+</body>
+</html>
